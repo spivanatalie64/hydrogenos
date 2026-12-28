@@ -1,3 +1,23 @@
+# Bidirectional mirror between spivanatalie64/hydrogenos and
+# AcreetionOS-Code/hydrogenos. The SAME file runs on both sides, so both repos
+# need their own configuration - there is no shared config, and neither side
+# knows the other exists beyond these two knobs:
+#
+#   secrets.MIRROR_KEY    deploy key with write access on the OTHER repo
+#   vars.COUNTERPART_REPO owner/repo of the OTHER repo
+#
+# Push on one side -> written to the other side -> that push fires this
+# workflow on the other side -> written back -> the far side already has the
+# commit, so git reports "Everything up-to-date" and no further push event is
+# created. The bounce terminates after one round. Two runs per push is the
+# expected cost of two-way, not a loop.
+#
+# Fast-forward only, never --force: a real divergence must fail loudly rather
+# than clobber the other side. A failed push is the signal to go look.
+#
+# Deleting a ref on either side is idempotent - pushing :refs/heads/x at a
+# remote that no longer has x is a no-op success, so the bounce on a delete
+# does not fail.
 name: bidirectional-mirror
 
 on:
